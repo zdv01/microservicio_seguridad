@@ -14,8 +14,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -25,61 +23,43 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final ProfileMapper profileMapper;
 
-    public ProfileResponseDTO create(CreateProfileDTO dto) {
-        if (profileRepository.existsByUser_Id(dto.getUserId())) {
+    public ProfileResponseDTO create(Long userId, CreateProfileDTO dto) {
+        User user = findUser(userId);
+        if (profileRepository.existsByUser_Id(userId)) {
             throw new ApplicationException(
                     ErrorCase.ALREADY_EXISTS,
                     "El usuario ya tiene un perfil"
             );
         }
 
-        User user = findUser(dto.getUserId());
-        Profile profile = profileMapper.toEntity(dto, user);
+        Profile profile = profileMapper.toEntity(dto);
+        profile.setUser(user);
         user.setProfile(profile);
         return profileMapper.toResponseDTO(profileRepository.save(profile));
     }
 
     @Transactional(readOnly = true)
-    public List<ProfileResponseDTO> findAll() {
-        return profileMapper.toResponseDTOList(profileRepository.findAll());
+    public ProfileResponseDTO findByUserId(Long userId) {
+        return profileMapper.toResponseDTO(findProfileByUserId(userId));
     }
 
-    @Transactional(readOnly = true)
-    public ProfileResponseDTO findById(Long id) {
-        return profileMapper.toResponseDTO(findProfile(id));
-    }
-
-    public ProfileResponseDTO update(Long id, UpdateProfileDTO dto) {
-        Profile profile = findProfile(id);
-        if (profileRepository.existsByUser_IdAndIdNot(dto.getUserId(), id)) {
-            throw new ApplicationException(
-                    ErrorCase.ALREADY_EXISTS,
-                    "El usuario ya tiene otro perfil"
-            );
-        }
-
-        User oldUser = profile.getUser();
-        User newUser = findUser(dto.getUserId());
-        if (!oldUser.getId().equals(newUser.getId())) {
-            oldUser.setProfile(null);
-        }
-
-        profileMapper.updateEntity(dto, profile, newUser);
-        newUser.setProfile(profile);
+    public ProfileResponseDTO update(Long userId, UpdateProfileDTO dto) {
+        Profile profile = findProfileByUserId(userId);
+        profileMapper.updateEntity(dto, profile);
         return profileMapper.toResponseDTO(profileRepository.save(profile));
     }
 
-    public void delete(Long id) {
-        Profile profile = findProfile(id);
+    public void delete(Long userId) {
+        Profile profile = findProfileByUserId(userId);
         profile.getUser().setProfile(null);
         profileRepository.delete(profile);
     }
 
-    private Profile findProfile(Long id) {
-        return profileRepository.findById(id)
+    private Profile findProfileByUserId(Long userId) {
+        return profileRepository.findByUser_Id(userId)
                 .orElseThrow(() -> new ApplicationException(
                         ErrorCase.NOT_FOUND,
-                        "Perfil no encontrado con id: " + id
+                        "Perfil no encontrado para el usuario con id: " + userId
                 ));
     }
 

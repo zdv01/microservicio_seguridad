@@ -9,10 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/api/profiles")
+@RequestMapping("/api/users/{userId}/profile")
 @RequiredArgsConstructor
 public class ProfileController {
 
@@ -20,31 +18,29 @@ public class ProfileController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ProfileResponseDTO create(@Valid @RequestBody CreateProfileDTO dto) {
-        return profileService.create(dto);
+    public ProfileResponseDTO create(
+            @PathVariable Long userId,
+            @Valid @RequestBody CreateProfileDTO dto
+    ) {
+        return profileService.create(userId, dto);
     }
 
     @GetMapping
-    public List<ProfileResponseDTO> findAll() {
-        return profileService.findAll();
+    public ProfileResponseDTO findByUserId(@PathVariable Long userId) {
+        return profileService.findByUserId(userId);
     }
 
-    @GetMapping("/{id}")
-    public ProfileResponseDTO findById(@PathVariable Long id) {
-        return profileService.findById(id);
-    }
-
-    @PutMapping("/{id}")
+    @PutMapping
     public ProfileResponseDTO update(
-            @PathVariable Long id,
+            @PathVariable Long userId,
             @Valid @RequestBody UpdateProfileDTO dto
     ) {
-        return profileService.update(id, dto);
+        return profileService.update(userId, dto);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        profileService.delete(id);
+    public void delete(@PathVariable Long userId) {
+        profileService.delete(userId);
     }
 }

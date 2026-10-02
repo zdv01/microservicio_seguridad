@@ -42,7 +42,12 @@ public class User {
     )
     private String password;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToOne(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
+    )
     private Profile profile;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
