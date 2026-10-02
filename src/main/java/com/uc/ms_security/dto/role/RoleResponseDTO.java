@@ -1,0 +1,14 @@
+package com.uc.ms_security.dto.role;
+
+import lombok.Value;
+
+import java.util.List;
+
+@Value
+public class RoleResponseDTO {
+    Long id;
+    String name;
+    String description;
+    List<Long> userIds;
+    List<Long> permissionIds;
+}
