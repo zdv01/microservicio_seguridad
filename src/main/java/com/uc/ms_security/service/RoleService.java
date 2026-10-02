@@ -6,15 +6,15 @@ import com.uc.ms_security.dto.role.UpdateRoleDTO;
 import com.uc.ms_security.entity.Permission;
 import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
+import com.uc.ms_security.exception.ApplicationException;
+import com.uc.ms_security.exception.ErrorCase;
 import com.uc.ms_security.mapper.RoleMapper;
 import com.uc.ms_security.repository.PermissionRepository;
 import com.uc.ms_security.repository.RoleRepository;
 import com.uc.ms_security.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -32,8 +32,8 @@ public class RoleService {
 
     public RoleResponseDTO create(CreateRoleDTO dto) {
         if (roleRepository.existsByName(dto.getName())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+            throw new ApplicationException(
+                    ErrorCase.ALREADY_EXISTS,
                     "Ya existe un rol con este nombre"
             );
         }
@@ -66,8 +66,8 @@ public class RoleService {
     public RoleResponseDTO update(Long id, UpdateRoleDTO dto) {
         Role role = findRole(id);
         if (roleRepository.existsByNameAndIdNot(dto.getName(), id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+            throw new ApplicationException(
+                    ErrorCase.ALREADY_EXISTS,
                     "El nombre pertenece a otro rol"
             );
         }
@@ -107,9 +107,9 @@ public class RoleService {
 
     private Role findRole(Long id) {
         return roleRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Rol no encontrado"
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Rol no encontrado con id: " + id
                 ));
     }
 
@@ -121,8 +121,8 @@ public class RoleService {
         Set<Long> uniqueIds = new LinkedHashSet<>(userIds);
         Set<User> users = new LinkedHashSet<>(userRepository.findAllById(uniqueIds));
         if (users.size() != uniqueIds.size()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
+            throw new ApplicationException(
+                    ErrorCase.NOT_FOUND,
                     "Uno o más usuarios no existen"
             );
         }
@@ -138,8 +138,8 @@ public class RoleService {
         Set<Permission> permissions =
                 new LinkedHashSet<>(permissionRepository.findAllById(uniqueIds));
         if (permissions.size() != uniqueIds.size()) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND,
+            throw new ApplicationException(
+                    ErrorCase.NOT_FOUND,
                     "Uno o más permisos no existen"
             );
         }

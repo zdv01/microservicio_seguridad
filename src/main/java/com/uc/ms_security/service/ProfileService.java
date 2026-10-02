@@ -5,14 +5,14 @@ import com.uc.ms_security.dto.profile.ProfileResponseDTO;
 import com.uc.ms_security.dto.profile.UpdateProfileDTO;
 import com.uc.ms_security.entity.Profile;
 import com.uc.ms_security.entity.User;
+import com.uc.ms_security.exception.ApplicationException;
+import com.uc.ms_security.exception.ErrorCase;
 import com.uc.ms_security.mapper.ProfileMapper;
 import com.uc.ms_security.repository.ProfileRepository;
 import com.uc.ms_security.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -27,8 +27,8 @@ public class ProfileService {
 
     public ProfileResponseDTO create(CreateProfileDTO dto) {
         if (profileRepository.existsByUser_Id(dto.getUserId())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+            throw new ApplicationException(
+                    ErrorCase.ALREADY_EXISTS,
                     "El usuario ya tiene un perfil"
             );
         }
@@ -52,8 +52,8 @@ public class ProfileService {
     public ProfileResponseDTO update(Long id, UpdateProfileDTO dto) {
         Profile profile = findProfile(id);
         if (profileRepository.existsByUser_IdAndIdNot(dto.getUserId(), id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+            throw new ApplicationException(
+                    ErrorCase.ALREADY_EXISTS,
                     "El usuario ya tiene otro perfil"
             );
         }
@@ -77,17 +77,17 @@ public class ProfileService {
 
     private Profile findProfile(Long id) {
         return profileRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Perfil no encontrado"
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Perfil no encontrado con id: " + id
                 ));
     }
 
     private User findUser(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuario no encontrado"
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Usuario no encontrado con id: " + id
                 ));
     }
 }

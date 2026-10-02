@@ -5,14 +5,14 @@ import com.uc.ms_security.dto.permission.PermissionResponseDTO;
 import com.uc.ms_security.dto.permission.UpdatePermissionDTO;
 import com.uc.ms_security.entity.Permission;
 import com.uc.ms_security.entity.Role;
+import com.uc.ms_security.exception.ApplicationException;
+import com.uc.ms_security.exception.ErrorCase;
 import com.uc.ms_security.mapper.PermissionMapper;
 import com.uc.ms_security.repository.PermissionRepository;
 import com.uc.ms_security.repository.RoleRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Set;
@@ -69,8 +69,8 @@ public class PermissionService {
                         excludedId
                 );
         if (exists) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+            throw new ApplicationException(
+                    ErrorCase.ALREADY_EXISTS,
                     "Ya existe un permiso con esta URL, método y modelo"
             );
         }
@@ -78,9 +78,9 @@ public class PermissionService {
 
     private Permission findPermission(Long id) {
         return permissionRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Permiso no encontrado"
+                .orElseThrow(() -> new ApplicationException(
+                        ErrorCase.NOT_FOUND,
+                        "Permiso no encontrado con id: " + id
                 ));
     }
 }
