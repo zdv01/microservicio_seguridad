@@ -1,23 +1,21 @@
 package com.uc.ms_security.mapper;
 
-import com.uc.ms_security.dto.profile.BaseProfileDTO;
+import com.uc.ms_security.dto.profile.ProfileRequestDTO;
 import com.uc.ms_security.dto.profile.ProfileResponseDTO;
 import com.uc.ms_security.entity.Profile;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
-
 @Component
 public class ProfileMapper {
 
-    public Profile toEntity(BaseProfileDTO dto) {
+    public Profile toEntity(ProfileRequestDTO dto) {
         Profile profile = new Profile();
         profile.setPhone(dto.getPhone());
         profile.setBirthDate(dto.getBirthDate());
         return profile;
     }
 
-    public void updateEntity(BaseProfileDTO dto, Profile profile) {
+    public void updateEntity(ProfileRequestDTO dto, Profile profile) {
         profile.setPhone(dto.getPhone());
         profile.setBirthDate(dto.getBirthDate());
     }
@@ -32,9 +30,5 @@ public class ProfileMapper {
                 profile.getPhone(),
                 profile.getBirthDate()
         );
-    }
-
-    public List<ProfileResponseDTO> toResponseDTOList(List<Profile> profiles) {
-        return profiles.stream().map(this::toResponseDTO).toList();
     }
 }

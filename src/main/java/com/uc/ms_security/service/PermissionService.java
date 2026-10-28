@@ -4,30 +4,30 @@ import com.uc.ms_security.dto.permission.CreatePermissionDTO;
 import com.uc.ms_security.dto.permission.PermissionResponseDTO;
 import com.uc.ms_security.dto.permission.UpdatePermissionDTO;
 import com.uc.ms_security.entity.Permission;
-import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.exception.ApplicationException;
 import com.uc.ms_security.exception.ErrorCase;
 import com.uc.ms_security.mapper.PermissionMapper;
 import com.uc.ms_security.repository.PermissionRepository;
-import com.uc.ms_security.repository.RoleRepository;
+import com.uc.ms_security.repository.RolePermissionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Set;
-
+import java.util.Locale;
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class PermissionService {
 
     private final PermissionRepository permissionRepository;
-    private final RoleRepository roleRepository;
+    private final RolePermissionRepository rolePermissionRepository;
     private final PermissionMapper permissionMapper;
 
     public PermissionResponseDTO create(CreatePermissionDTO dto) {
-        ensureUnique(dto.getUrl(), dto.getMethod(), dto.getModel(), null);
+        String method = normalizeMethod(dto.getMethod());
+        ensureUnique(dto.getUrl(), method, dto.getModel(), null);
+        dto.setMethod(method);
         Permission permission = permissionMapper.toEntity(dto);
         return permissionMapper.toResponseDTO(permissionRepository.save(permission));
     }
@@ -44,18 +44,21 @@ public class PermissionService {
 
     public PermissionResponseDTO update(Long id, UpdatePermissionDTO dto) {
         Permission permission = findPermission(id);
-        ensureUnique(dto.getUrl(), dto.getMethod(), dto.getModel(), id);
+        String method = normalizeMethod(dto.getMethod());
+        ensureUnique(dto.getUrl(), method, dto.getModel(), id);
+        dto.setMethod(method);
         permissionMapper.updateEntity(dto, permission);
         return permissionMapper.toResponseDTO(permissionRepository.save(permission));
     }
 
     public void delete(Long id) {
         Permission permission = findPermission(id);
-        Set<Role> roles = permission.getRoles();
-        for (Role role : roles) {
-            role.getPermissions().remove(permission);
+        if (rolePermissionRepository.existsByPermissionId(id)) {
+            throw new ApplicationException(
+                    ErrorCase.INVALID_OPERATION,
+                    "No se puede eliminar un permiso que está asignado"
+            );
         }
-        roleRepository.saveAll(roles);
         permissionRepository.delete(permission);
     }
 
@@ -82,5 +85,25 @@ public class PermissionService {
                         ErrorCase.NOT_FOUND,
                         "Permiso no encontrado con id: " + id
                 ));
+    }
+
+    public boolean hasPermission(Long userId, String httpMethod, String requestUrl) {
+        String normalizedUrl = normalizeUrl(requestUrl);
+        return !permissionRepository.findByUserIdAndMethodAndUrl(
+                userId,
+                normalizeMethod(httpMethod),
+                normalizedUrl
+        ).isEmpty();
+    }
+
+    private String normalizeUrl(String requestUrl) {
+        return requestUrl.replaceAll(
+                "(?i)(?<=/)(?:\\d+|[a-f0-9]{24})(?=/|$)",
+                "{id}"
+        );
+    }
+
+    private String normalizeMethod(String method) {
+        return method.toUpperCase(Locale.ROOT);
     }
 }

@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-//Reglas del dominio
 @Getter
 @Setter
 public abstract class BaseUserDTO {

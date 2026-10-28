@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface ProfileRepository extends JpaRepository<Profile, Long> {
 
-    boolean existsByUser_Id(Long userId);
+	Optional<Profile> findByUserId(Long userId);
 
-    Optional<Profile> findByUser_Id(Long userId);
+	boolean existsByUserId(Long userId);
 }

@@ -31,3 +31,44 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Environment and local configuration ###
+.env
+.env.*
+!.env.example
+*.local
+application-*.properties
+application-*.yml
+application-*.yaml
+
+### Secrets and credentials ###
+secrets/
+.secrets/
+credentials/
+*credentials*.json
+*credentials*.properties
+*credentials*.yml
+*credentials*.yaml
+*secrets*.json
+*secrets*.properties
+*secrets*.yml
+*secrets*.yaml
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+
+### Logs, dumps and temporary files ###
+logs/
+*.log
+*.dump
+*.bak
+*.tmp
+*.swp
+
+### Operating system files ###
+.DS_Store
+Thumbs.db

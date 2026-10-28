@@ -30,8 +30,7 @@ public class PermissionMapper {
                 permission.getId(),
                 permission.getUrl(),
                 permission.getMethod(),
-                permission.getModel(),
-                permission.getRoles().stream().map(role -> role.getId()).toList()
+                permission.getModel()
         );
     }
 

@@ -6,11 +6,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
-//creacion de usuario en db
 @Entity
 @Table(name = "users")
 @Getter
@@ -38,26 +35,32 @@ public class User {
     private String email;
 
     @Column(
-            nullable = false
+            nullable = false,
+            length = 255
     )
     private String password;
 
-    @OneToOne(
+        @OneToOne(
+                        mappedBy = "user",
+                        cascade = CascadeType.ALL,
+                        orphanRemoval = true,
+                        fetch = FetchType.LAZY
+        )
+        private Profile profile;
+
+    @OneToMany(
             mappedBy = "user",
             cascade = CascadeType.ALL,
             orphanRemoval = true,
             fetch = FetchType.LAZY
     )
-    private Profile profile;
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<Session> sessions = new ArrayList<>();
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_roles",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "role_id")
+    @OneToMany(
+            mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true,
+            fetch = FetchType.LAZY
     )
-    private Set<Role> roles = new LinkedHashSet<>();
+    private List<UserRole> userRoles = new ArrayList<>();
 }

@@ -5,8 +5,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.util.LinkedHashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(
@@ -34,6 +34,6 @@ public class Permission {
     @Column(nullable = false, length = 100)
     private String model;
 
-    @ManyToMany(mappedBy = "permissions")
-    private Set<Role> roles = new LinkedHashSet<>();
+    @OneToMany(mappedBy = "permission", fetch = FetchType.LAZY)
+    private List<RolePermission> rolePermissions = new ArrayList<>();
 }
