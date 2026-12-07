@@ -35,7 +35,23 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/permissions", "Permission"),
             new PermissionSeed("GET", "/api/permissions/{id}", "Permission"),
             new PermissionSeed("PUT", "/api/permissions/{id}", "Permission"),
-            new PermissionSeed("DELETE", "/api/permissions/{id}", "Permission")
+            new PermissionSeed("DELETE", "/api/permissions/{id}", "Permission"),
+            new PermissionSeed("GET", "/api/partidos/en-juego", "Partido"),
+            new PermissionSeed("GET", "/api/partidos/{id}/pizarra", "Partido"),
+            new PermissionSeed("GET", "/api/partidos/{id}/posiciones", "Partido"),
+            new PermissionSeed("PUT", "/api/partidos/{id}/pelota", "Partido")
+    };
+
+    private static final PermissionSeed[] ADMINISTRADOR_DEPORTIVO_PERMISSIONS = {
+            new PermissionSeed("GET", "/api/partidos/en-juego", "Partido"),
+            new PermissionSeed("GET", "/api/partidos/{id}/pizarra", "Partido"),
+            new PermissionSeed("GET", "/api/partidos/{id}/posiciones", "Partido"),
+            new PermissionSeed("PUT", "/api/partidos/{id}/pelota", "Partido")
+    };
+
+    private static final PermissionSeed[] USUARIO_INICIAL_PERMISSIONS = {
+            new PermissionSeed("GET", "/api/partidos/en-juego", "Partido"),
+            new PermissionSeed("GET", "/api/partidos/{id}/pizarra", "Partido")
     };
 
     private final UserRepository userRepository;
@@ -53,12 +69,29 @@ public class DatabaseSeeder {
                     "CONSULTOR",
                     "Consulta de usuarios"
             );
+            Role administradorDeportivoRole = findOrCreateRole(
+                    "ADMINISTRADOR DEPORTIVO",
+                    "Administración deportiva"
+            );
+            Role usuarioInicialRole = findOrCreateRole(
+                    "USUARIO INICIAL",
+                    "Acceso inicial de usuarios registrados"
+            );
 
             User adminUser = findOrCreateUser();
             assignRole(adminUser, adminRole);
 
             for (PermissionSeed seed : ADMIN_PERMISSIONS) {
                 assignPermission(adminRole, findOrCreatePermission(seed));
+            }
+            for (PermissionSeed seed : ADMINISTRADOR_DEPORTIVO_PERMISSIONS) {
+                assignPermission(
+                        administradorDeportivoRole,
+                        findOrCreatePermission(seed)
+                );
+            }
+            for (PermissionSeed seed : USUARIO_INICIAL_PERMISSIONS) {
+                assignPermission(usuarioInicialRole, findOrCreatePermission(seed));
             }
 
             assignPermission(
