@@ -37,6 +37,7 @@ build/
 .env.*
 !.env.example
 *.local
+src/main/resources/
 application-*.properties
 application-*.yml
 application-*.yaml
